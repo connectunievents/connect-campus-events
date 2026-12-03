@@ -74,7 +74,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold capitalize text-muted">{e.category}</span>
           {e.visibility === "students" && (
             <span className="flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-muted">
-              <Lock size={12} /> Students only
+              <Lock size={12} /> Private · {e.universities.short_name ?? e.universities.name} students only
             </span>
           )}
           {e.is_demo && <span className="rounded-full bg-warn/15 px-2.5 py-1 text-xs font-semibold text-warn">Sample event</span>}

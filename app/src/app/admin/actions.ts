@@ -74,6 +74,21 @@ export async function setEventStatus(slug: string, eventId: string, status: "dra
   return { ok: true };
 }
 
+/** Public = any signed-in or guest student (on or off campus). Private = this university's students only. */
+export async function setEventVisibility(slug: string, eventId: string, visibility: "public" | "students") {
+  const { university } = await requireUniRole(slug, ["admin", "organizer"]);
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("events")
+    .update({ visibility: visibility === "students" ? "students" : "public" })
+    .eq("id", eventId)
+    .eq("university_id", university.id);
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/${slug}`, "layout");
+  revalidatePath(`/e/${eventId}`);
+  return { ok: true };
+}
+
 export async function duplicateEvent(slug: string, eventId: string) {
   const { university, user } = await requireUniRole(slug, ["admin", "organizer"]);
   const supabase = await createClient();

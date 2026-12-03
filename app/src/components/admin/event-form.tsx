@@ -58,9 +58,10 @@ export function EventForm({ action, event }: { action: (p: FormState, f: FormDat
           <div>
             <label className="label" htmlFor="visibility">Who can see it</label>
             <select id="visibility" name="visibility" defaultValue={event?.visibility ?? "public"} className="field">
-              <option value="public">Everyone</option>
-              <option value="students">Students of this university only</option>
+              <option value="public">Public: on-campus and off-campus students</option>
+              <option value="students">Private: students of this university only</option>
             </select>
+            <p className="mt-1 text-xs text-muted">Private events are hidden from anyone not signed in with this university&apos;s email.</p>
           </div>
           <div>
             <label className="label" htmlFor="gate">Gate opens (minutes before start)</label>
