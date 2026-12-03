@@ -85,6 +85,13 @@ p, h1, h2, h3, li { overflow-wrap: break-word; }
 
 ::selection { background: rgb(82 212 131 / 0.35); }
 
+/* Grids without a column size grew to their longest line of text, so on narrow
+   Android phones (360px) list rows ran off the right edge and got clipped.
+   One shrinkable column by default; grid-cols-* utilities still override this. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Hide scrollbars on horizontal rails */
 .no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

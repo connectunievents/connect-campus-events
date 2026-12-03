@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { CalendarPlus, DollarSign, ScanLine, Ticket, CalendarDays } from "lucide-react";
+import { CalendarPlus, DollarSign, ScanLine, Ticket, CalendarDays, Globe, Lock } from "lucide-react";
+import { setEventVisibility } from "@/app/admin/actions";
+import { ActionButton } from "@/components/admin/kit";
 import { requireUniRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { endOf, fmtDay, fmtTime, money, nowMs } from "@/lib/format";
@@ -11,7 +13,7 @@ const STATUS: Record<string, string> = {
   cancelled: "bg-danger/15 text-danger",
 };
 
-type EventLite = { id: string; title: string; starts_at: string; ends_at: string | null; status: string };
+type EventLite = { id: string; title: string; starts_at: string; ends_at: string | null; status: string; visibility: "public" | "students" };
 type Stats = { event_id: string; sold: number; capacity: number; checked_in: number; revenue_cents: number };
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number }) {
@@ -25,13 +27,14 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
 
 function EventsTable({ slug, rows, stats }: { slug: string; rows: EventLite[]; stats: Map<string, Stats> }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line">
+    <div className="overflow-x-auto rounded-2xl border border-line">
       <table className="w-full text-left text-sm">
         <thead className="bg-surface text-xs uppercase tracking-wider text-muted">
           <tr>
             <th className="px-4 py-3">Event</th>
             <th className="hidden px-4 py-3 sm:table-cell">When</th>
             <th className="px-4 py-3">Status</th>
+            <th className="px-4 py-3">Who can see it</th>
             <th className="px-4 py-3 text-right">Sold</th>
             <th className="hidden px-4 py-3 text-right sm:table-cell">Checked in</th>
           </tr>
@@ -47,6 +50,18 @@ function EventsTable({ slug, rows, stats }: { slug: string; rows: EventLite[]; s
                 </td>
                 <td className="hidden px-4 py-3 text-muted sm:table-cell">{fmtDay(e.starts_at)} · {fmtTime(e.starts_at)}</td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${STATUS[e.status]}`}>{e.status}</span></td>
+                <td className="px-4 py-3">
+                  <ActionButton
+                    run={setEventVisibility.bind(null, slug, e.id, e.visibility === "students" ? "public" : "students")}
+                    confirmText={e.visibility === "students"
+                      ? "Make this event public? Students from every university (on and off campus) will see it."
+                      : "Make this event private? Only students signed in with your university email will see it."}
+                    success={e.visibility === "students" ? "Event is now public" : "Event is now private"}
+                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${e.visibility === "students" ? "bg-warn/15 text-warn" : "bg-leaf/15 text-leaf"}`}
+                  >
+                    {e.visibility === "students" ? <><Lock size={12} /> Private</> : <><Globe size={12} /> Public</>}
+                  </ActionButton>
+                </td>
                 <td className="px-4 py-3 text-right tabular-nums">{s?.sold ?? 0}<span className="text-muted">/{s?.capacity ?? 0}</span></td>
                 <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{s?.checked_in ?? 0}</td>
               </tr>
@@ -63,7 +78,7 @@ export default async function UniEvents({ params }: { params: Promise<{ slug: st
   const { university } = await requireUniRole(slug, ["admin", "organizer"]);
   const supabase = await createClient();
   const [{ data: events }, { data: statRows }] = await Promise.all([
-    supabase.from("events").select("id, title, starts_at, ends_at, status").eq("university_id", university.id).order("starts_at", { ascending: false }),
+    supabase.from("events").select("id, title, starts_at, ends_at, status, visibility").eq("university_id", university.id).order("starts_at", { ascending: false }),
     supabase.from("event_stats").select("*").eq("university_id", university.id),
   ]);
   const stats = new Map(((statRows ?? []) as Stats[]).map((s) => [s.event_id, s]));

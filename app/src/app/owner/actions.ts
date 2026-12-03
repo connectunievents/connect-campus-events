@@ -53,6 +53,36 @@ export async function createUniversity(_p: FormState, f: FormData): Promise<Form
   return { ok: true, message: `${name} created${note}` };
 }
 
+// ---------- University sub-admins ----------
+const STAFF_ROLES = ["admin", "organizer", "scanner"] as const;
+
+/** Owner gives someone access to ONE university's console (admin, organizer or scanner). */
+export async function addUniStaff(_p: FormState, f: FormData): Promise<FormState> {
+  await requireOwner();
+  const universityId = s(f, "university_id");
+  const email = s(f, "email")?.toLowerCase();
+  const role = s(f, "role") as (typeof STAFF_ROLES)[number] | null;
+  if (!universityId || !email || !role || !STAFF_ROLES.includes(role)) return { error: "Pick a university, an email and a role" };
+  const svc = createAdminClient();
+  const { data: p } = await svc.from("profiles").select("id, is_owner").ilike("email", email).maybeSingle();
+  if (!p) return { error: `${email} hasn't signed in to Connect yet. Ask them to sign in once, then add them.` };
+  if (p.is_owner) return { error: "That person is already a platform owner with access to every university" };
+  const supabase = await createClient();
+  const { error } = await supabase.from("university_members").upsert({ university_id: universityId, user_id: p.id, role });
+  if (error) return { error: error.message };
+  revalidatePath("/owner");
+  return { ok: true, message: `${email} is now ${role === "admin" ? "an admin" : `a ${role}`}` };
+}
+
+export async function removeUniStaff(universityId: string, userId: string) {
+  await requireOwner();
+  const supabase = await createClient();
+  const { error } = await supabase.from("university_members").delete().eq("university_id", universityId).eq("user_id", userId);
+  if (error) return { error: error.message };
+  revalidatePath("/owner");
+  return { ok: true };
+}
+
 export async function setUniversityActive(id: string, active: boolean) {
   await requireOwner();
   const supabase = await createClient();

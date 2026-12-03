@@ -23,7 +23,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <section className="overflow-hidden rounded-2xl border border-line">
+      <section className="h-fit overflow-x-auto rounded-2xl border border-line">
         <table className="w-full text-left text-sm">
           <thead className="bg-surface text-xs uppercase tracking-wider text-muted">
             <tr><th className="px-4 py-3">Member</th><th className="px-4 py-3">Role</th><th /></tr>
