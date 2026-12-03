@@ -32,6 +32,9 @@ Do these in order. Total time ≈ 45 minutes. Everything has a free tier.
 
 ## 3. Microsoft sign-in (Azure / Entra ID)
 
+> **Shortcut:** run `python scripts/setup_azure.py` (needs the Azure CLI: `winget install -e --id Microsoft.AzureCLI`).
+> It does steps 1–5 below for you and prints anything left to paste. Try `--dry-run` first to see what it will do.
+
 1. <https://portal.azure.com> → **Microsoft Entra ID → App registrations → New registration**.
    * Name: *Connect*
    * Supported account types: **Accounts in any organizational directory and personal Microsoft accounts**
