@@ -62,16 +62,16 @@ export function LoginButtons({ next }: { next: string }) {
 
   return (
     <div className="mt-8 space-y-3">
-      <button onClick={() => oauth("google")} disabled={!!busy} className={`${base} bg-white text-[#1f1f1f]`}>
+      <button onClick={() => oauth("google")} disabled={!!busy} className={`${base} bg-white text-[#1f1f1f] lg:border lg:border-line`}>
         {busy === "google" ? <Loader2 className="animate-spin" size={20} /> : <GoogleIcon />} Continue with Google
       </button>
       {/* Live once the Azure provider is configured in Supabase (docs/SETUP.md §3); "Coming soon" until then. */}
       {process.env.NEXT_PUBLIC_AUTH_MICROSOFT === "1" ? (
-        <button onClick={() => oauth("azure")} disabled={!!busy} className={`${base} bg-[#2f2f2f] text-white`}>
+        <button onClick={() => oauth("azure")} disabled={!!busy} className={`${base} bg-[#2f2f2f] text-white lg:border lg:border-line lg:bg-white lg:text-[#1f1f1f]`}>
           {busy === "azure" ? <Loader2 className="animate-spin" size={20} /> : <MicrosoftIcon />} Continue with Microsoft
         </button>
       ) : (
-        <button disabled aria-disabled className={`${base} cursor-not-allowed bg-[#2f2f2f] text-white/60`} title="Microsoft sign-in is coming soon">
+        <button disabled aria-disabled className={`${base} cursor-not-allowed bg-[#2f2f2f] text-white/60 lg:border lg:border-line lg:bg-surface-2 lg:text-muted`} title="Microsoft sign-in is coming soon">
           <MicrosoftIcon /> Continue with Microsoft
           <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-warn">Coming soon</span>
         </button>
