@@ -21,7 +21,7 @@ export function LiveBadge() {
 function Scarcity({ e }: { e: EventWithUni }) {
   const left = remaining(e.ticket_types);
   if (left === null) return null;
-  if (left === 0) return <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-muted">Sold out</span>;
+  if (left === 0) return <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-muted">Sold out</span>;
   if (left <= 25) return <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[11px] font-semibold text-warn">{left} left</span>;
   return null;
 }
@@ -32,7 +32,7 @@ export function EventPoster({ e, priority = false }: { e: EventWithUni; priority
   return (
     <Link
       href={`/e/${e.id}`}
-      className="group relative block aspect-[4/5] w-[78vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[var(--radius-card)] border border-line card-glass"
+      className="group relative block aspect-[4/5] w-[78vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[var(--radius-card)] border border-line card-glass transition-shadow lg:w-auto lg:max-w-none hover:lg:shadow-lg"
     >
       <Image
         src={e.cover_url || FALLBACK}

@@ -36,8 +36,8 @@ export default async function HomePage() {
 
   return (
     <main className="animate-fade-up">
-      <header className="pt-safe flex items-center justify-between px-4 pb-2 pt-3">
-        <Wordmark />
+      <header className="pt-safe flex items-center justify-between px-4 pb-2 pt-3 lg:justify-end lg:px-6">
+        <Wordmark className="lg:hidden" />
         {user ? (
           <Link href="/profile" className="relative h-9 w-9 overflow-hidden rounded-full border border-line bg-surface-2" aria-label="Profile">
             {user.avatarUrl ? (
@@ -53,7 +53,7 @@ export default async function HomePage() {
         )}
       </header>
 
-      <section className="px-4 pb-5 pt-3">
+      <section className="px-4 pb-5 pt-3 lg:px-6">
         <p className="text-sm text-muted">{greeting()}{firstName ? `, ${firstName}` : ""} 👋</p>
         <h1 className="mt-1 text-[clamp(1.75rem,8.5vw,2.5rem)] font-bold leading-[1.1] tracking-tight">
           What&apos;s on <span className="font-display italic text-leaf">on campus</span> today?

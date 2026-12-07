@@ -17,7 +17,7 @@ export function BottomNav() {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
-    <nav className="bottom-nav fixed inset-x-0 z-40 mx-auto w-full max-w-md px-3 md:max-w-lg" aria-label="Main">
+    <nav className="bottom-nav fixed inset-x-0 z-40 mx-auto w-full max-w-md px-3 md:max-w-lg lg:hidden" aria-label="Main">
       <div className="glass flex h-[4.5rem] items-center justify-around rounded-[2rem] border px-1.5">
         {TABS.map(({ href, label, icon: Icon }) => {
           const on = active(href);
