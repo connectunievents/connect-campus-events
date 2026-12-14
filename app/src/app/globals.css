@@ -173,3 +173,122 @@ textarea.field { min-height: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* =============================================================================
+   DESKTOP — light theme + pointer-first layout                      (lg: 1024px)
+   -----------------------------------------------------------------------------
+   The phone app keeps its forest-dark glass look. From 1024px up the same
+   components are re-tinted light by redefining the design tokens: every
+   utility (bg-surface, text-muted, border-line …) reads a CSS variable, so
+   flipping the variables re-themes the whole app without touching call sites.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  :root {
+    color-scheme: light;
+
+    /* `ink` stays dark on purpose: it is the text colour on bright leaf
+       buttons (text-ink, 28 uses) and the scrim over event photos. */
+    --color-ink: #06110a;
+    --color-base: #f4f7f5;
+    --color-surface: #ffffff;
+    --color-surface-2: #eef2ef;
+    --color-line: #dde5df;
+    --color-text: #0c1a12;
+    --color-muted: #5c6f63;
+
+    /* Bright enough that dark `ink` text on a leaf button clears 10:1 … */
+    --color-leaf: #34b36c;
+    --color-leaf-deep: #1f9256;
+    --color-pale: #2a9d5e;      /* primary-button hover darkens instead of washing out */
+    --color-danger: #c62f2f;
+    --color-warn: #a86b00;
+
+    /* … but green *text* on white needs its own darker value (4.8:1). */
+    --color-leaf-text: #0f7a42;
+
+    --nav-h: 0rem;              /* the floating tab bar is replaced by the side rail */
+  }
+
+  html {
+    font-size: 16px;            /* stop the phone's vw-based scaling on wide screens */
+    background: var(--color-base);
+    touch-action: auto;         /* allow pinch-zoom: desktop users zoom to read */
+  }
+
+  body {
+    background: var(--color-base);   /* drop the dark radial glow */
+    touch-action: auto;
+    overscroll-behavior-y: auto;
+  }
+
+  /* Text is for reading and copying on a desktop, not for dragging an app around. */
+  a, button, [role="button"], label { -webkit-user-select: auto; user-select: auto; }
+  ::selection { background: rgb(52 179 108 / 0.25); color: var(--color-text); }
+
+  /* Green text/icons get the darker green; backgrounds keep the brighter one. */
+  .text-leaf { color: var(--color-leaf-text); }
+
+  /* Floating chrome: frosted white instead of frosted forest. */
+  .glass {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.7)),
+      rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(12 26 18 / 0.06),
+      0 12px 32px -16px rgb(12 26 18 / 0.22);
+    border-color: rgb(12 26 18 / 0.08) !important;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgb(255 255 255 / 0.97); }
+  }
+
+  /* Content cards: flat white with a hairline, not a white-on-dark sheen. */
+  .card-glass {
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(12 26 18 / 0.04), 0 8px 24px -18px rgb(12 26 18 / 0.25);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-surface-2) 25%, #e3e9e5 37%, var(--color-surface-2) 63%);
+    background-size: 400% 100%;
+  }
+
+  .field { background: var(--color-surface); border-color: var(--color-line); }
+  .field::placeholder { color: rgb(92 111 99 / 0.75); }
+  .field:focus {
+    border-color: var(--color-leaf-text);
+    box-shadow: 0 0 0 3px rgb(15 122 66 / 0.14);
+  }
+
+  /* The phone layout reserves room for the floating tab bar; the desktop
+     rail is beside the content, so that reserved strip is no longer needed. */
+  .pb-nav { padding-bottom: 2.5rem; }
+  .pt-safe { padding-top: 1.5rem; }
+  .bottom-above-nav { bottom: 1rem; }
+
+  /* Visible focus ring for keyboard users (a phone app never needed one). */
+  :where(a, button, [role="button"], input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-leaf-text);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+
+  /* Sonner is themed by a React prop that cannot vary by breakpoint,
+     so re-point its own CSS variables for the light desktop surface. */
+  [data-sonner-toaster] {
+    --normal-bg: var(--color-surface);
+    --normal-text: var(--color-text);
+    --normal-border: var(--color-line);
+    --gray1: var(--color-surface);
+    --gray2: var(--color-surface-2);
+  }
+
+  /* Slim, unobtrusive scrollbars that match the light surface. */
+  * { scrollbar-width: thin; scrollbar-color: #c3cec7 transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #c3cec7; border: 3px solid transparent; background-clip: content-box; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a9b6ae; background-clip: content-box; }
+}

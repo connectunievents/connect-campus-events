@@ -17,13 +17,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getCurrentUser()) redirect(next);
 
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden px-6">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden px-6 lg:justify-center lg:overflow-visible lg:py-12">
       <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-leaf/20 blur-3xl" />
       <Link href="/" className="pt-safe relative mt-3 w-fit rounded-full bg-surface p-2" aria-label="Back">
         <ArrowLeft size={20} />
       </Link>
 
-      <div className="relative flex flex-1 flex-col justify-center pb-16">
+      <div className="relative flex flex-1 flex-col justify-center pb-16 lg:flex-none lg:rounded-[2rem] lg:border lg:border-line lg:card-glass lg:px-9 lg:py-10 lg:pb-10">
         <LogoMark size={56} />
         <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight">
           Your campus,
