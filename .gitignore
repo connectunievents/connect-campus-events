@@ -1,9 +1,9 @@
 # The local Supabase dump contains authentication records and must not be committed.
 connect_backup.sql
 
-website/server/.env
-website/server/node_modules/
-website/server/.pnpm-store/
+prototype/server/.env
+prototype/server/node_modules/
+prototype/server/.pnpm-store/
 ._*
 .DS_Store
 

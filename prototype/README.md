@@ -1,4 +1,4 @@
-# Connect
+# Connect — original prototype
 
 Connect is a university-events capstone built with static HTML/CSS/JavaScript, an Express API, Supabase Auth/Postgres, and Groq for contextual event help.
 
@@ -17,7 +17,7 @@ The dump contains Supabase Auth records and is intentionally ignored by the pare
 Requirements: Node.js 20+ and an existing Supabase project matching `connect_backup.sql`.
 
 ```bash
-cd "capstone project/website/server"
+cd prototype/server
 npm install
 cp .env.example .env
 ```
@@ -29,7 +29,7 @@ Run `supabase/migrations/20260905_connect_backend.sql` once in the Supabase SQL 
 Start the full local app:
 
 ```bash
-cd "capstone project/website/server"
+cd prototype/server
 npm start
 ```
 
@@ -38,7 +38,7 @@ Open `http://localhost:3000`. Express serves both the frontend and API, so no se
 Run tests with:
 
 ```bash
-cd "capstone project/website/server"
+cd prototype/server
 npm test
 ```
 

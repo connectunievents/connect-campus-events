@@ -23,7 +23,7 @@ app/                 Next.js 16 app (deploy this folder)
   tests/             unit tests (rotating QR)
 docs/PLAN.md         architecture & product plan
 docs/SETUP.md        step-by-step setup: Supabase, Google, Microsoft, Vercel, Stripe
-website/             original static prototype (kept for reference)
+prototype/           original static prototype (kept for reference)
 ```
 
 ## Quick start
