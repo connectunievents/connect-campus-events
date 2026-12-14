@@ -2,7 +2,7 @@
 """
 Connect: one-step setup for "Continue with Microsoft" (Azure / Entra ID).
 
-What it does (docs/SETUP.md section 3, automated):
+What it does (capstone project info and guidlines/SETUP.md section 3, automated):
   1. Signs you in to Azure (a browser window opens, you sign in yourself).
   2. Creates (or reuses) an app registration called "Connect" that accepts
      school/work Microsoft accounts AND personal Outlook/Hotmail accounts.
