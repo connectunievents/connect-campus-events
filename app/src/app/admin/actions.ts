@@ -31,7 +31,14 @@ export async function saveEvent(slug: string, eventId: string | null, _prev: For
   const check = EventSchema.safeParse({ title: str(f, "title") ?? "", starts_at: str(f, "starts_at") ?? "" });
   if (!check.success) return { error: check.error.issues[0].message };
 
+  const capInput = str(f, "max_attendees");
+  const cap = capInput === null ? null : Number(capInput);
+  const cutoff = Number(str(f, "refund_cutoff_hours") ?? 24);
+  if (cap !== null && (!Number.isInteger(cap) || cap < 1 || cap > 2147483647)) return { error: "Maximum attendees must be a positive whole number." };
+  if (!Number.isInteger(cutoff) || cutoff < 0 || cutoff > 720) return { error: "Invalid refund cutoff." };
   const row = {
+    max_attendees: cap,
+    refund_cutoff_hours: cutoff,
     university_id: university.id,
     title: check.data.title,
     summary: str(f, "summary"),
@@ -57,7 +64,7 @@ export async function saveEvent(slug: string, eventId: string | null, _prev: For
   const { data, error } = await supabase.from("events").insert({ ...row, created_by: user.id, status: "draft" }).select("id").single();
   if (error) return { error: error.message };
   // Every new event starts with a free General ticket the organizer can edit.
-  await supabase.from("ticket_types").insert({ event_id: data.id, name: "General admission", price_cents: 0, quantity: 100 });
+  await supabase.from("ticket_types").insert({ event_id: data.id, name: "General admission", price_cents: 0, quantity: cap ?? 100 });
   redirect(`/admin/${slug}/events/${data.id}?created=1`);
 }
 
@@ -108,6 +115,8 @@ export async function duplicateEvent(slug: string, eventId: string) {
       campus: e.campus,
       cover_url: e.cover_url,
       visibility: e.visibility,
+      max_attendees: e.max_attendees,
+      refund_cutoff_hours: e.refund_cutoff_hours,
       starts_at: new Date(new Date(e.starts_at).getTime() + week).toISOString(),
       ends_at: e.ends_at ? new Date(new Date(e.ends_at).getTime() + week).toISOString() : null,
       status: "draft",

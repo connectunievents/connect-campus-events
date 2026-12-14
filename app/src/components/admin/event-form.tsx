@@ -64,6 +64,15 @@ export function EventForm({ action, event }: { action: (p: FormState, f: FormDat
             <p className="mt-1 text-xs text-muted">Private events are hidden from anyone not signed in with this university&apos;s email.</p>
           </div>
           <div>
+            <label className="label" htmlFor="max_attendees">Maximum attendees (optional)</label>
+            <input id="max_attendees" name="max_attendees" type="number" min={1} step={1} max={2147483647} defaultValue={event?.max_attendees ?? ""} className="field" placeholder="No specified limit" />
+            <p className="mt-1 text-xs text-muted">Only events with a maximum attendance limit can have a waitlist. Ticket-type inventory still applies.</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="refund_cutoff_hours">Paid refund cutoff (hours before event)</label>
+            <input id="refund_cutoff_hours" name="refund_cutoff_hours" type="number" min={0} max={720} step={1} defaultValue={event?.refund_cutoff_hours ?? 24} className="field" />
+          </div>
+          <div>
             <label className="label" htmlFor="gate">Gate opens (minutes before start)</label>
             <input id="gate" name="gate_opens_minutes_before" type="number" min={0} max={1440} defaultValue={event?.gate_opens_minutes_before ?? 120} className="field" />
           </div>
