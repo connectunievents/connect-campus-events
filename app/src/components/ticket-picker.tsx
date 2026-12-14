@@ -13,24 +13,28 @@ export function TicketPicker({
   signedIn,
   disabled,
   disabledReason,
+  availability,
+  waitlistAvailable = false,
 }: {
   eventId: string;
   types: TicketType[];
   signedIn: boolean;
   disabled: boolean;
   disabledReason: string;
+  availability?: Record<string,number>;
+  waitlistAvailable?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<string | null>(types.find((t) => t.quantity - t.sold > 0)?.id ?? null);
+  const [selected, setSelected] = useState<string | null>(types.find((t) => (availability?.[t.id] ?? t.quantity - t.sold) > 0)?.id ?? null);
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
 
   const type = types.find((t) => t.id === selected);
-  const left = type ? type.quantity - type.sold : 0;
+  const left = type ? (availability?.[type.id] ?? type.quantity - type.sold) : 0;
   const maxQty = type ? Math.min(type.max_per_order, left) : 1;
-  const total = type ? type.price_cents * qty : 0;
-  const allSoldOut = types.length > 0 && types.every((t) => t.quantity - t.sold <= 0);
+  const total = type ? type.price_cents * Math.min(qty,Math.max(0,maxQty)) : 0;
+  const allSoldOut = types.length > 0 && types.every((t) => (availability?.[t.id] ?? t.quantity - t.sold) <= 0);
   const minPrice = useMemo(() => (types.length ? Math.min(...types.map((t) => t.price_cents)) : 0), [types]);
 
   async function checkout() {
@@ -44,7 +48,7 @@ export function TicketPicker({
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ticketTypeId: type.id, quantity: qty }),
+        body: JSON.stringify({ ticketTypeId: type.id, quantity: Math.min(qty,maxQty) }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Something went wrong");
@@ -70,11 +74,11 @@ export function TicketPicker({
             <div className="text-lg font-bold">{money(minPrice, types[0].currency)}</div>
           </div>
           <button
-            disabled={disabled || allSoldOut}
-            onClick={() => setOpen(true)}
+            disabled={disabled || (allSoldOut && !waitlistAvailable)}
+            onClick={() => { if (allSoldOut && waitlistAvailable) document.getElementById("event-waitlist")?.scrollIntoView({behavior:"smooth",block:"center"}); else setOpen(true); }}
             className="rounded-xl bg-leaf px-6 py-3 font-bold text-ink shadow-lg shadow-leaf/25 transition active:scale-95 disabled:bg-surface-2 disabled:text-muted disabled:shadow-none"
           >
-            {disabled ? disabledReason : allSoldOut ? "Sold out" : "Get tickets"}
+            {disabled ? disabledReason : allSoldOut ? (waitlistAvailable ? "Waitlist" : "Sold out") : "Get tickets"}
           </button>
         </div>
       </div>
@@ -113,7 +117,7 @@ export function TicketPicker({
 
               <div className="space-y-2">
                 {types.map((t) => {
-                  const l = t.quantity - t.sold;
+                  const l = availability?.[t.id] ?? t.quantity - t.sold;
                   const on = t.id === selected;
                   return (
                     <button
