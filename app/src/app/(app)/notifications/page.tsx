@@ -3,6 +3,7 @@ import { Bell, Calendar, Clock, Ticket, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EmptyState, PageTitle } from "@/components/ui";
+import { PushSettings } from "@/components/push-settings";
 import { NotificationControls } from "@/components/notification-controls";
 
 export const metadata={title:"Notifications"};
@@ -20,6 +21,7 @@ export default async function NotificationsPage(){
   const rows=((data??[]) as unknown as Notice[]).filter(n=>n.events);
   return <main className="animate-fade-up">
     <PageTitle title="Notifications" subtitle="New events, followed events and ticket updates."><NotificationControls unread={count??0}/></PageTitle>
+    <PushSettings />
     {error?<p className="mx-4 rounded-xl border border-line p-4 text-sm text-muted">Notifications could not be loaded. Refresh to try again.</p>:rows.length===0?<EmptyState icon={<Bell size={32}/>} title="You're all caught up" body="New eligible events, followed-event changes and reservation updates will appear here."/>:
     <ul className="space-y-2 px-4">{rows.map(n=>{
       const Icon=n.kind==="waitlist"?Ticket:n.kind==="refund"?Wallet:n.kind==="reminder"?Clock:Calendar;
