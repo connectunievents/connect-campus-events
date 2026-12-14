@@ -1,5 +1,5 @@
 /* Connect service worker — app-shell caching + offline tickets. */
-const VERSION = "connect-v1";
+const VERSION = "connect-v2";
 const SHELL = ["/", "/tickets", "/offline"];
 
 self.addEventListener("install", (event) => {
@@ -47,4 +47,24 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => (await caches.match(req)) || (await caches.match("/tickets")) || caches.match("/offline")),
     );
   }
+});
+
+self.addEventListener("push",(event)=>{
+  let data={};
+  try{data=event.data?.json()??{};}catch{}
+  event.waitUntil(self.registration.showNotification("Connect",{
+    body:typeof data.body==="string"?data.body:"You have a new update. Open Connect to view it.",
+    icon:"/pwa-icon/192",badge:"/pwa-icon/192",data:{url:"/notifications"},
+    tag:"connect-update",renotify:true
+  }));
+});
+self.addEventListener("notificationclick",(event)=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const client of windows){
+      if(new URL(client.url).origin===self.location.origin){await client.navigate("/notifications");return client.focus();}
+    }
+    return self.clients.openWindow("/notifications");
+  })());
 });
