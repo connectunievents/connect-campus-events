@@ -7,6 +7,7 @@ import { deleteEvent, duplicateEvent, saveEvent, setEventStatus, voidTicket } fr
 import { EventForm } from "@/components/admin/event-form";
 import { TicketTypesManager } from "@/components/admin/ticket-types";
 import { ActionButton } from "@/components/admin/kit";
+import { decideRefund } from "@/app/event-workflow-actions";
 import { buttonClass } from "@/components/ui";
 import { fmtTime, money } from "@/lib/format";
 import type { EventRow, TicketType } from "@/lib/types";
@@ -33,6 +34,10 @@ export default async function AdminEvent({ params, searchParams }: { params: Pro
       .limit(500),
   ]);
 
+  const [{ data: refunds }, { data: waitlist }] = await Promise.all([
+    supabase.from("refund_requests").select("id, amount_cents, currency, status, created_at").eq("event_id", id).order("created_at", { ascending: false }),
+    supabase.from("event_waitlist").select("id, status, created_at, offer_until").eq("event_id", id).order("created_at"),
+  ]);
   const statusBtn = (s: "draft" | "published" | "cancelled", label: string, cls: string, confirmText?: string) => (
     <ActionButton run={setEventStatus.bind(null, slug, id, s)} className={cls} confirmText={confirmText} success={`Event ${s}`}>
       {label}
@@ -81,6 +86,15 @@ export default async function AdminEvent({ params, searchParams }: { params: Pro
         ))}
       </div>
 
+      <section className="space-y-2">
+        <h3 className="text-lg font-bold">Refunds and cancellations</h3>
+        {!(refunds?.length) && <p className="text-sm text-muted">No requests.</p>}
+        {(refunds ?? []).map(q => <div key={q.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-3">
+          <span className="flex-1 text-sm">{money(q.amount_cents, q.currency)} · {q.status} · {new Date(q.created_at).toLocaleDateString()}</span>
+          {q.status==="pending" && <><ActionButton run={decideRefund.bind(null, slug, id, q.id, true)} confirmText="Approve the simulated refund and invalidate the tickets?" className={buttonClass("primary","sm")} success="Refund approved">Approve</ActionButton><ActionButton run={decideRefund.bind(null, slug, id, q.id, false)} className={buttonClass("outline","sm")} success="Refund declined">Decline</ActionButton></>}
+        </div>)}
+      </section>
+      {e.max_attendees != null && <section><h3 className="text-lg font-bold">Waitlist</h3><p className="text-sm text-muted">Capacity: {e.max_attendees} · {waitlist?.filter(w=>w.status==="waiting").length ?? 0} waiting · {waitlist?.filter(w=>w.status==="offered").length ?? 0} offered</p></section>}
       <section>
         <h3 className="mb-3 text-lg font-bold">Ticket types</h3>
         <TicketTypesManager slug={slug} eventId={id} types={(types ?? []) as TicketType[]} />

@@ -50,6 +50,8 @@ export interface EventRow {
   visibility: Visibility;
   status: EventStatus;
   gate_opens_minutes_before: number;
+  max_attendees?: number | null;
+  refund_cutoff_hours?: number;
   /** Official listing this event came from (real events). */
   source_url?: string | null;
   /** The official listing gave a date but no start time. */

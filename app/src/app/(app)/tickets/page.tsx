@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { endOf, fmtDay, fmtTime, nowMs, relativeStart } from "@/lib/format";
 import { EmptyState, PageTitle, buttonClass } from "@/components/ui";
 import { OrderBanner } from "@/components/order-banner";
+import { ReservationControls, type ReservationOrder, type RefundState } from "@/components/reservation-controls";
 
 export const metadata = { title: "My tickets" };
 
@@ -15,6 +16,7 @@ type Row = {
   status: "valid" | "used" | "void";
   holder_name: string | null;
   event_id: string;
+  order_id: string;
   ticket_types: { name: string } | null;
   events: {
     id: string;
@@ -22,6 +24,7 @@ type Row = {
     starts_at: string;
     ends_at: string | null;
     time_tbc?: boolean;
+    refund_cutoff_hours?: number;
     venue: string | null;
     cover_url: string | null;
     universities: { short_name: string | null; name: string; brand_color: string | null } | null;
@@ -34,11 +37,20 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const { data } = await supabase
     .from("tickets")
-    .select("id, code, status, holder_name, event_id, ticket_types(name), events(id, title, starts_at, ends_at, time_tbc, venue, cover_url, universities(short_name, name, brand_color))")
+    .select("id, code, status, holder_name, event_id, order_id, ticket_types(name), events(id, title, starts_at, ends_at, time_tbc, venue, cover_url, universities(short_name, name, brand_color))")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
+  const [{ data: orderRows }, { data: refundRows, error: refundError }] = await Promise.all([
+    supabase.from("orders").select("id, event_id, quantity, status, provider, amount_cents, currency").eq("user_id", user.id),
+    supabase.from("refund_requests").select("order_id, status").eq("user_id", user.id),
+  ]);
+  const orders = (orderRows ?? []) as (ReservationOrder & { event_id: string })[];
+  const refunds = (refundRows ?? []) as RefundState[];
+  // Read the new field separately so an unapplied migration does not break the existing wallet.
+  const { data: capacities } = await supabase.from("events").select("id, refund_cutoff_hours");
   const rows = ((data ?? []) as unknown as Row[]).filter((r) => r.events);
+  for (const row of rows) row.events!.refund_cutoff_hours = capacities?.find(e=>e.id===row.event_id)?.refund_cutoff_hours;
   const groups = new Map<string, Row[]>();
   for (const r of rows) groups.set(r.event_id, [...(groups.get(r.event_id) ?? []), r]);
   const now = nowMs();
@@ -55,6 +67,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
   return (
     <main className="animate-fade-up">
       <PageTitle title="Tickets" subtitle="Show the QR code at the campus gate." />
+      {refundError && <p className="mx-4 mb-3 text-xs text-muted">Cancellation requires the event workflows database migration.</p>}
       {sp.order && <OrderBanner pending={pendingOrder} demo={sp.demo === "1"} />}
 
       {upcoming.length === 0 && past.length === 0 ? (
@@ -67,7 +80,10 @@ export default async function TicketsPage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-5 px-4 sm:grid-cols-2 lg:grid-cols-3">
         {upcoming.map((g) => (
-          <TicketStack key={g[0].event_id} group={g} />
+          <div key={g[0].event_id} className="space-y-3">
+            <TicketStack group={g} />
+            <ReservationControls orders={orders.filter(o => o.event_id === g[0].event_id)} refunds={refunds} eventId={g[0].event_id} startsAt={g[0].events!.starts_at} usedOrderIds={g.filter(t=>t.status==="used").map(t=>t.order_id)} cutoffHours={g[0].events!.refund_cutoff_hours ?? 24} />
+          </div>
         ))}
       </div>
 
@@ -123,13 +139,13 @@ function TicketStack({ group }: { group: Row[] }) {
         </div>
         <div className="flex items-center justify-between p-4">
           <div>
-            <div className="text-sm font-semibold text-leaf">{relativeStart(e.starts_at, e.ends_at)}</div>
+            <div className="text-sm font-semibold text-leaf">{group.every(t => t.status === "void") ? "Cancelled / voided" : relativeStart(e.starts_at, e.ends_at)}</div>
             <div className="text-sm text-muted">
               {fmtDay(e.starts_at)} · {e.time_tbc ? "Time TBC" : fmtTime(e.starts_at)} · {e.venue ?? "Campus"}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-2xl font-bold">×{group.length}</div>
+            <div className="text-2xl font-bold">×{group.filter(t=>t.status!=="void").length}</div>
             <div className="text-xs text-muted">{group[0].ticket_types?.name}</div>
           </div>
         </div>
