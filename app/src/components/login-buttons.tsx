@@ -65,7 +65,7 @@ export function LoginButtons({ next }: { next: string }) {
       <button onClick={() => oauth("google")} disabled={!!busy} className={`${base} bg-white text-[#1f1f1f]`}>
         {busy === "google" ? <Loader2 className="animate-spin" size={20} /> : <GoogleIcon />} Continue with Google
       </button>
-      {/* Live once the Azure provider is configured in Supabase (docs/SETUP.md §3); "Coming soon" until then. */}
+      {/* Live once the Azure provider is configured in Supabase (capstone project info and guidlines/SETUP.md §3); "Coming soon" until then. */}
       {process.env.NEXT_PUBLIC_AUTH_MICROSOFT === "1" ? (
         <button onClick={() => oauth("azure")} disabled={!!busy} className={`${base} bg-[#2f2f2f] text-white`}>
           {busy === "azure" ? <Loader2 className="animate-spin" size={20} /> : <MicrosoftIcon />} Continue with Microsoft

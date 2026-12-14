@@ -21,16 +21,18 @@ app/                 Next.js 16 app (deploy this folder)
   src/lib/           Supabase clients, auth, queries, rotating QR crypto, payments
   supabase/          SQL migration (schema + RLS + functions) and seed data
   tests/             unit tests (rotating QR)
-docs/PLAN.md         architecture & product plan
-docs/SETUP.md        step-by-step setup: Supabase, Google, Microsoft, Vercel, Stripe
+capstone project info and guidlines/PLAN.md         architecture & product plan
+capstone project info and guidlines/SETUP.md        step-by-step setup: Supabase, Google, Microsoft, Vercel, Stripe
 prototype/           original static prototype (kept for reference)
+capstone project info and guidlines/  academic deliverables and technical guides
+unecessary/          archived duplicate files for review
 ```
 
 ## Quick start
 
 ```bash
 cd app
-cp .env.example .env.local   # fill in Supabase keys — see docs/SETUP.md
+cp .env.example .env.local   # fill in Supabase keys — see capstone project info and guidlines/SETUP.md
 npm install
 npm run dev                  # http://localhost:3000
 npm test                     # unit tests
