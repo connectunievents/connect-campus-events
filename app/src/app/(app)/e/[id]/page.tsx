@@ -10,6 +10,7 @@ import { fmtLongDay, fmtTime, isLiveEvent, nowMs, whenLabel } from "@/lib/format
 import { LiveBadge } from "@/components/event-card";
 import { SponsorStrip } from "@/components/sponsor-strip";
 import { TicketPicker } from "@/components/ticket-picker";
+import { FollowEventButton } from "@/components/follow-event-button";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { WaitlistPanel, type WaitlistEntry } from "@/components/waitlist-panel";
 import { ShareButton } from "@/components/share-button";
@@ -81,6 +82,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const waitTypes = limited && onSale && eligible && waitlistReady && !hasOrder ? types.filter(tt => salesOpen(tt) && canBuyType(tt) && available[tt.id]===0) : [];
   const activeEntry = onSale && eligible && limited && entry && (entry.status==="waiting" || (entry.status==="offered" && !!entry.offer_until && Date.parse(entry.offer_until)>Date.now())) ? entry : null;
   const showWaitlist = waitTypes.length>0 || !!activeEntry;
+  const { data: saved } = user && eligible && e.status==="published" ? await supabase.from("saved_events").select("event_id").eq("user_id",user.id).eq("event_id",e.id).maybeSingle() : {data:null};
   const live = isLiveEvent(e);
   const ended = !live && new Date(e.starts_at).getTime() < nowMs();
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.venue, e.campus, e.universities.name].filter(Boolean).join(", "))}`;
@@ -122,6 +124,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           {e.is_demo && <span className="rounded-full bg-warn/15 px-2.5 py-1 text-xs font-semibold text-warn">Sample event</span>}
         </div>
         <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight">{e.title}</h1>
+        {eligible && e.status==="published" && <FollowEventButton eventId={e.id} following={Boolean(saved)} signedIn={Boolean(user)} />}
         {e.summary && <p className="mt-2 text-muted">{e.summary}</p>}
         {e.source_url && (
           <a href={e.source_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-leaf hover:underline">
