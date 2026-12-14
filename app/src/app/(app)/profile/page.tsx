@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Building2, ChevronRight, Crown, Handshake, Inbox, LogOut, ScanLine, ShieldCheck, Store } from "lucide-react";
+import { Bell, Building2, ChevronRight, Crown, Handshake, Inbox, LogOut, ScanLine, ShieldCheck, Store } from "lucide-react";
 import { getMemberships, requireUser } from "@/lib/auth";
 import { getMySponsorProfile, getUnreadCount } from "@/lib/sponsors";
 import { createClient } from "@/lib/supabase/server";
@@ -76,6 +76,7 @@ export default async function ProfilePage() {
       </section>
 
       <section className="mx-4 mt-6 overflow-hidden rounded-[var(--radius-card)] border border-line card-glass">
+        <Row href="/notifications" icon={<Bell size={20} />} title="Notifications" sub="Events, waitlist offers and ticket updates" />
         <Row href="/inbox" icon={<Inbox size={20} />} title={`Inbox${unread ? ` · ${unread} new` : ""}`} sub="Sponsorship conversations" />
         <Row href="/sponsors" icon={<Store size={20} />} title="Sponsors directory" sub="Companies that back campus events" />
         <Row
