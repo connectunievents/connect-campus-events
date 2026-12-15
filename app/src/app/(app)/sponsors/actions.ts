@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { slugify } from "@/lib/format";
+import { OFFERINGS } from "@/lib/taxonomy";
 
 export type SponsorFormState = { ok?: boolean; error?: string; message?: string };
 
@@ -47,6 +48,7 @@ export async function saveSponsorProfile(_prev: SponsorFormState, f: FormData): 
     city: s(f, "city"),
     country: s(f, "country"),
     interests: f.getAll("interests").map(String).filter(Boolean),
+    offerings: f.getAll("offerings").map(String).filter((id) => OFFERINGS.some((o) => o.id === id)),
     budget_range: s(f, "budget_range"),
     contact_phone: s(f, "contact_phone"),
     show_contact: f.get("show_contact") === "on",
@@ -56,8 +58,17 @@ export async function saveSponsorProfile(_prev: SponsorFormState, f: FormData): 
   const supabase = await createClient();
   const { data: existing } = await supabase.from("sponsor_profiles").select("id, slug").eq("owner_id", user.id).maybeSingle();
 
+  // Until the categories migration runs the offerings column does not exist: save the rest.
+  const dropOfferings = (r: typeof row) => {
+    const rest: Partial<typeof row> = { ...r };
+    delete rest.offerings;
+    return rest;
+  };
+  const missing = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
+
   if (existing) {
-    const { error } = await supabase.from("sponsor_profiles").update(row).eq("id", existing.id);
+    let { error } = await supabase.from("sponsor_profiles").update(row).eq("id", existing.id);
+    if (missing(error)) ({ error } = await supabase.from("sponsor_profiles").update(dropOfferings(row)).eq("id", existing.id));
     if (error) return { error: error.message };
     revalidatePath(`/sponsors/${existing.slug}`);
     revalidatePath("/sponsors");
@@ -72,7 +83,8 @@ export async function saveSponsorProfile(_prev: SponsorFormState, f: FormData): 
     if (!count) break;
     slug = `${base}-${n}`;
   }
-  const { error } = await supabase.from("sponsor_profiles").insert({ ...row, slug, owner_id: user.id });
+  let { error } = await supabase.from("sponsor_profiles").insert({ ...row, slug, owner_id: user.id });
+  if (missing(error)) ({ error } = await supabase.from("sponsor_profiles").insert({ ...dropOfferings(row), slug, owner_id: user.id }));
   if (error) return { error: error.code === "23505" ? "You already have a sponsor profile" : error.message };
   revalidatePath("/sponsors");
   redirect("/sponsor-hub?created=1");

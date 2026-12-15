@@ -10,7 +10,10 @@ import { ActionButton } from "@/components/admin/kit";
 import { decideRefund } from "@/app/event-workflow-actions";
 import { buttonClass } from "@/components/ui";
 import { fmtTime, money } from "@/lib/format";
-import type { EventRow, TicketType } from "@/lib/types";
+import { CATEGORIES, type EventRow, type TicketType } from "@/lib/types";
+import { searchSponsors } from "@/lib/search";
+import { offeringLabel } from "@/lib/taxonomy";
+import { SponsorCard } from "@/components/sponsor-card";
 
 export const metadata = { title: "Edit event" };
 
@@ -95,6 +98,8 @@ export default async function AdminEvent({ params, searchParams }: { params: Pro
         </div>)}
       </section>
       {e.max_attendees != null && <section><h3 className="text-lg font-bold">Waitlist</h3><p className="text-sm text-muted">Capacity: {e.max_attendees} · {waitlist?.filter(w=>w.status==="waiting").length ?? 0} waiting · {waitlist?.filter(w=>w.status==="offered").length ?? 0} offered</p></section>}
+      <MatchingSponsors e={e} />
+
       <section>
         <h3 className="mb-3 text-lg font-bold">Ticket types</h3>
         <TicketTypesManager slug={slug} eventId={id} types={(types ?? []) as TicketType[]} />
@@ -141,5 +146,33 @@ export default async function AdminEvent({ params, searchParams }: { params: Pro
         </div>
       </section>
     </main>
+  );
+}
+
+/** Sponsors who provide what this event's brief asked for (or fit its category). */
+async function MatchingSponsors({ e }: { e: EventRow }) {
+  const needs = e.needs ?? [];
+  const label = CATEGORIES.find((c) => c.id === e.category)?.label ?? "";
+  const hits = await searchSponsors({ q: needs.length ? needs.join(" ") : label, limit: 30 });
+  const ranked = hits.slice(0, 6);
+  return (
+    <section>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-bold">Sponsors that fit this event</h3>
+          <p className="text-sm text-muted">
+            {needs.length ? <>Looking for: {needs.map(offeringLabel).join(", ")}</> : <>Based on the {label.toLowerCase() || "event"} category. Create events with the quick brief to match by what you need.</>}
+          </p>
+        </div>
+        <Link href={`/sponsors${needs[0] ? `?offering=${needs[0]}` : ""}`} className={buttonClass("outline", "sm")}>Browse all sponsors</Link>
+      </div>
+      {ranked.length ? (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {ranked.map((p) => <SponsorCard key={p.id} p={p} highlight={needs} />)}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">No listed sponsors match yet. New sponsors join every week.</p>
+      )}
+    </section>
   );
 }

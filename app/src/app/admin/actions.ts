@@ -5,6 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireUniRole, getCurrentUser } from "@/lib/auth";
+import { OFFERINGS } from "@/lib/taxonomy";
+import { searchSponsors } from "@/lib/search";
 
 export type FormState = { ok?: boolean; error?: string; message?: string };
 
@@ -21,6 +23,17 @@ const localToIso = (f: FormData, k: string) => {
 };
 
 // ---------------- Events ----------------
+const BRIEF_KEYS = ["crowd", "audience", "pricing", "vibe"] as const;
+function readBrief(f: FormData) {
+  const needs = [...new Set(f.getAll("needs").map(String))].filter((id) => OFFERINGS.some((o) => o.id === id)).slice(0, 20);
+  const answers: Record<string, string | string[]> = { needs };
+  for (const k of BRIEF_KEYS) {
+    const v = str(f, `brief_${k}`);
+    if (v) answers[k] = v.slice(0, 60);
+  }
+  return { needs, answers };
+}
+
 const EventSchema = z.object({
   title: z.string().min(3, "Title is too short").max(140),
   starts_at: z.string().min(1, "Start time is required"),
@@ -54,15 +67,22 @@ export async function saveEvent(slug: string, eventId: string | null, _prev: For
   };
   if (row.ends_at && row.ends_at <= row.starts_at) return { error: "End time must be after the start time" };
 
+  // Questionnaire answers: only touched when the form carries them, so plain edits keep them.
+  const brief = f.get("brief_present") === "1" ? readBrief(f) : null;
+  const full = brief ? { ...row, needs: brief.needs, brief: brief.answers } : row;
+  const missing = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
+
   const supabase = await createClient();
   if (eventId) {
-    const { error } = await supabase.from("events").update(row).eq("id", eventId).eq("university_id", university.id);
+    let { error } = await supabase.from("events").update(full).eq("id", eventId).eq("university_id", university.id);
+    if (missing(error)) ({ error } = await supabase.from("events").update(row).eq("id", eventId).eq("university_id", university.id));
     if (error) return { error: error.message };
     revalidatePath(`/admin/${slug}/events/${eventId}`);
     return { ok: true, message: "Saved" };
   }
-  const { data, error } = await supabase.from("events").insert({ ...row, created_by: user.id, status: "draft" }).select("id").single();
-  if (error) return { error: error.message };
+  let { data, error } = await supabase.from("events").insert({ ...full, created_by: user.id, status: "draft" }).select("id").single();
+  if (missing(error)) ({ data, error } = await supabase.from("events").insert({ ...row, created_by: user.id, status: "draft" }).select("id").single());
+  if (error || !data) return { error: error?.message ?? "Could not create the event" };
   // Every new event starts with a free General ticket the organizer can edit.
   await supabase.from("ticket_types").insert({ event_id: data.id, name: "General admission", price_cents: 0, quantity: cap ?? 100 });
   redirect(`/admin/${slug}/events/${data.id}?created=1`);
@@ -303,4 +323,14 @@ export async function voidTicket(slug: string, eventId: string, ticketId: string
   if (error) return { error: error.message };
   revalidatePath(`/admin/${slug}/events/${eventId}`);
   return { ok: true };
+}
+
+/** How many listed sponsors provide each requested offering (shown live in the event questionnaire). */
+export async function countSponsorsFor(slug: string, offerings: string[]) {
+  await requireUniRole(slug, ["admin", "organizer"]);
+  const ids = offerings.filter((id) => OFFERINGS.some((o) => o.id === id)).slice(0, 20);
+  if (!ids.length) return { total: 0, names: [] as string[] };
+  const hits = await searchSponsors({ q: ids.join(" "), limit: 60 });
+  const matching = hits.filter((h) => (h.offerings ?? []).some((o) => ids.includes(o)));
+  return { total: matching.length, names: matching.slice(0, 4).map((h) => h.name) };
 }

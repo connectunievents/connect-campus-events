@@ -54,15 +54,15 @@ export function LoginButtons({ next }: { next: string }) {
     const { error } = await createClient().auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
     setBusy(null);
     if (error) toast.error(error.message);
-    else toast.success("Check your inbox for a sign-in link ✉️");
+    else toast.success("Check your inbox for a sign-in link");
   }
 
   const base =
-    "flex w-full items-center justify-center gap-3 rounded-2xl py-3.5 font-semibold transition active:scale-[0.98] disabled:opacity-60";
+    "flex h-12 w-full items-center justify-center gap-3 rounded-full text-[0.9375rem] font-semibold transition-colors disabled:opacity-60";
 
   return (
-    <div className="mt-8 space-y-3">
-      <button onClick={() => oauth("google")} disabled={!!busy} className={`${base} bg-white text-[#1f1f1f]`}>
+    <div className="mt-7 space-y-2.5">
+      <button onClick={() => oauth("google")} disabled={!!busy} className={`${base} bg-white text-[#1f1f1f] hover:bg-[#f2f2f2]`}>
         {busy === "google" ? <Loader2 className="animate-spin" size={20} /> : <GoogleIcon />} Continue with Google
       </button>
       {/* Live once the Azure provider is configured in Supabase (capstone project info and guidlines/SETUP.md §3); "Coming soon" until then. */}
@@ -73,7 +73,7 @@ export function LoginButtons({ next }: { next: string }) {
       ) : (
         <button disabled aria-disabled className={`${base} cursor-not-allowed bg-[#2f2f2f] text-white/60`} title="Microsoft sign-in is coming soon">
           <MicrosoftIcon /> Continue with Microsoft
-          <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-warn">Coming soon</span>
+          <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white/60">Coming soon</span>
         </button>
       )}
 

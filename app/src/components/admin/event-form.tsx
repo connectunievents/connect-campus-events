@@ -5,7 +5,20 @@ import type { FormState } from "@/app/admin/actions";
 import { CATEGORIES, type EventRow } from "@/lib/types";
 import { toLocalInput } from "@/lib/format";
 
-export function EventForm({ action, event }: { action: (p: FormState, f: FormData) => Promise<FormState>; event?: EventRow | null }) {
+export function EventForm({
+  action,
+  event,
+  defaults,
+  children,
+}: {
+  action: (p: FormState, f: FormData) => Promise<FormState>;
+  event?: EventRow | null;
+  /** Prefilled values for a new event (from the event questionnaire). */
+  defaults?: Partial<EventRow>;
+  /** Extra fields rendered at the top of the side column (e.g. the questionnaire summary). */
+  children?: React.ReactNode;
+}) {
+  const pre = event ?? defaults;
   // Datetime values must be rendered in the viewer's timezone, so fill them on the client.
   const [starts, setStarts] = useState("");
   const [ends, setEnds] = useState("");
@@ -49,7 +62,7 @@ export function EventForm({ action, event }: { action: (p: FormState, f: FormDat
           </div>
           <div>
             <label className="label" htmlFor="category">Category</label>
-            <select id="category" name="category" defaultValue={event?.category ?? "general"} className="field">
+            <select id="category" name="category" defaultValue={pre?.category ?? "general"} className="field">
               {CATEGORIES.slice(1).map((c) => (
                 <option key={c.id} value={c.id}>{c.label}</option>
               ))}
@@ -57,7 +70,7 @@ export function EventForm({ action, event }: { action: (p: FormState, f: FormDat
           </div>
           <div>
             <label className="label" htmlFor="visibility">Who can see it</label>
-            <select id="visibility" name="visibility" defaultValue={event?.visibility ?? "public"} className="field">
+            <select id="visibility" name="visibility" defaultValue={pre?.visibility ?? "public"} className="field">
               <option value="public">Public: on-campus and off-campus students</option>
               <option value="students">Private: students of this university only</option>
             </select>
@@ -65,7 +78,7 @@ export function EventForm({ action, event }: { action: (p: FormState, f: FormDat
           </div>
           <div>
             <label className="label" htmlFor="max_attendees">Maximum attendees (optional)</label>
-            <input id="max_attendees" name="max_attendees" type="number" min={1} step={1} max={2147483647} defaultValue={event?.max_attendees ?? ""} className="field" placeholder="No specified limit" />
+            <input id="max_attendees" name="max_attendees" type="number" min={1} step={1} max={2147483647} defaultValue={pre?.max_attendees ?? ""} className="field" placeholder="No specified limit" />
             <p className="mt-1 text-xs text-muted">Only events with a maximum attendance limit can have a waitlist. Ticket-type inventory still applies.</p>
           </div>
           <div>
@@ -79,6 +92,7 @@ export function EventForm({ action, event }: { action: (p: FormState, f: FormDat
         </div>
       </div>
       <div className="space-y-4">
+        {children}
         <div className="rounded-2xl border border-line card-glass p-5">
           <ImageUpload name="cover_url" defaultValue={event?.cover_url} label="Cover image" aspect="aspect-[4/5]" />
         </div>

@@ -1,0 +1,57 @@
+# Firebase App Hosting settings for Connect (the Next.js app in this folder).
+# In the Firebase console, create an App Hosting backend from the GitHub repo with root directory "app".
+#
+# The database, sign-in and file storage stay on Supabase; Firebase only serves the website.
+# Every value below is read from Cloud Secret Manager. Create each one once with:
+#   firebase apphosting:secrets:set <secretName> --project <firebase-project-id>
+# (paste the value when asked; nothing secret is stored in this file).
+
+runConfig:
+  minInstances: 0     # scale to zero: no cost while nobody is visiting
+  maxInstances: 2
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  # Public values (sent to browsers; also needed while building)
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    secret: supabaseUrl
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    secret: supabaseAnonKey
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SITE_URL
+    secret: siteUrl
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_VAPID_PUBLIC_KEY
+    secret: vapidPublicKey
+    availability: [BUILD, RUNTIME]
+
+  # Server-only values
+  - variable: SUPABASE_SERVICE_ROLE_KEY
+    secret: supabaseServiceRoleKey
+    availability: [RUNTIME]
+  - variable: VAPID_PRIVATE_KEY
+    secret: vapidPrivateKey
+    availability: [RUNTIME]
+  - variable: VAPID_SUBJECT
+    secret: vapidSubject
+    availability: [RUNTIME]
+  - variable: PUSH_CRON_SECRET
+    secret: pushCronSecret
+    availability: [RUNTIME]
+  - variable: RESEND_API_KEY
+    secret: resendApiKey
+    availability: [RUNTIME]
+  - variable: EMAIL_FROM
+    secret: emailFrom
+    availability: [RUNTIME]
+  - variable: OWNER_NOTIFY_EMAIL
+    secret: ownerNotifyEmail
+    availability: [RUNTIME]
+
+  # Payments: "demo" until a payment provider is connected
+  - variable: PAYMENT_PROVIDER
+    value: demo
+    availability: [RUNTIME]

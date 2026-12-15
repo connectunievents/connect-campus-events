@@ -18,7 +18,7 @@ export function InstallPrompt() {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) return;
+    if (standalone || navigator.webdriver) return; // no install nag for installed apps or automated browsers
     let dismissed = 0;
     try {
       dismissed = Number(localStorage.getItem(DISMISS_KEY) ?? 0);

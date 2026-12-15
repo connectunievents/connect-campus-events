@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ImageUpload } from "@/components/admin/kit";
 import { deleteSponsorProfile, saveSponsorProfile, type SponsorFormState } from "@/app/(app)/sponsors/actions";
 import { CATEGORIES, INDUSTRIES, type SponsorProfile } from "@/lib/types";
+import { OFFERING_GROUPS, OFFERINGS } from "@/lib/taxonomy";
 
 const BUDGETS = ["Under $500", "$500 – $2,000", "$2,000 – $10,000", "$10,000+", "In-kind only (products / services)"];
 
@@ -69,6 +70,25 @@ export function SponsorProfileForm({
 
       <section className="space-y-4 rounded-[var(--radius-card)] border border-line card-glass p-5">
         <h2 className="font-bold">Sponsorship</h2>
+        <fieldset>
+          <legend className="label">What you provide</legend>
+          <p className="-mt-1 mb-3 text-xs text-muted">Pick everything you can bring. Universities and students search by these categories, so a university looking for music or drinks finds you.</p>
+          <div className="space-y-3">
+            {OFFERING_GROUPS.map((g) => (
+              <div key={g.id}>
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted">{g.label}</p>
+                <div className="flex flex-wrap gap-2">
+                  {OFFERINGS.filter((o) => o.group === g.id).map((o) => (
+                    <label key={o.id} className="cursor-pointer rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-muted has-[:checked]:border-leaf has-[:checked]:bg-leaf/10 has-[:checked]:text-leaf has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-leaf">
+                      <input type="checkbox" name="offerings" value={o.id} defaultChecked={p?.offerings?.includes(o.id)} className="sr-only" />
+                      {o.label}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
         <fieldset>
           <legend className="label">Events you like to sponsor</legend>
           <div className="flex flex-wrap gap-2">

@@ -21,10 +21,11 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
       </header>
       <div className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold">Owner console</h1>
-        <p className="mb-4 text-sm text-muted">Onboard universities and close sponsor deals.</p>
+        <p className="mb-4 text-sm text-muted">Onboard universities, answer licensing requests and close sponsor deals.</p>
         <AdminTabs
           tabs={[
             { href: "/owner", label: "Universities" },
+            { href: "/owner/university-requests", label: "University requests" },
             { href: "/owner/inquiries", label: "Sponsor inquiries" },
             { href: "/owner/sponsors", label: "Platform sponsors" },
             { href: "/owner/sponsor-profiles", label: "Sponsor verification" },
