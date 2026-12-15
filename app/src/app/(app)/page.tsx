@@ -54,7 +54,7 @@ export default async function HomePage() {
       </header>
 
       <section className="px-4 pb-5 pt-3">
-        <p className="text-sm text-muted">{greeting()}{firstName ? `, ${firstName}` : ""} 👋</p>
+        <p className="text-sm text-muted">{greeting()}{firstName ? `, ${firstName}` : ""}</p>
         <h1 className="mt-1 text-[clamp(1.75rem,8.5vw,2.5rem)] font-bold leading-[1.1] tracking-tight">
           What&apos;s on <span className="font-display italic text-leaf">on campus</span> today?
         </h1>
@@ -80,7 +80,7 @@ export default async function HomePage() {
 
       {live.length > 0 && (
         <section className="mb-7">
-          <SectionHeader title="🔴 Happening now" />
+          <SectionHeader title="Happening now" />
           <Rail>
             {live.map((e, i) => (
               <EventPoster key={e.id} e={e} priority={i === 0} />

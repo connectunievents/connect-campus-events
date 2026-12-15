@@ -25,7 +25,7 @@ export function OrderBanner({ pending, demo }: { pending: boolean; demo: boolean
     >
       {pending ? <Loader2 className="animate-spin text-leaf" /> : <PartyPopper className="text-leaf" />}
       <div>
-        <p className="font-semibold">{pending ? "Confirming your payment…" : "You're in! 🎉"}</p>
+        <p className="font-semibold">{pending ? "Confirming your payment…" : "You're in!"}</p>
         <p className="text-sm text-muted">
           {pending ? "Your tickets will appear here in a moment." : "Tap your ticket to show the QR code at the gate."}
           {demo && " (Demo payment — no money was charged.)"}

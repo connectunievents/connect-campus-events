@@ -6,7 +6,10 @@ const PROTECTED = ["/tickets", "/profile", "/scan", "/admin", "/owner", "/inbox"
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!isSupabaseConfigured) return response;
+  if (!isSupabaseConfigured) {
+    if (request.nextUrl.pathname === "/") return NextResponse.rewrite(new URL("/welcome", request.url));
+    return response;
+  }
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
@@ -29,6 +32,14 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
+  }
+  // Visitors who are not signed in get the public homepage; members land on their feed.
+  if (!signedIn && path === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/welcome";
+    const rewrite = NextResponse.rewrite(url, { request });
+    response.cookies.getAll().forEach((c) => rewrite.cookies.set(c));
+    return rewrite;
   }
   return response;
 }

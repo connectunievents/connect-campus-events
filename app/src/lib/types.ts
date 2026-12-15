@@ -58,6 +58,9 @@ export interface EventRow {
   time_tbc?: boolean;
   /** Sample event created for the prototype. */
   is_demo?: boolean;
+  /** Sponsor offerings the organiser is looking for (from the event questionnaire). */
+  needs?: string[];
+  brief?: Record<string, unknown>;
 }
 
 export type EventWithUni = EventRow & {
@@ -116,6 +119,8 @@ export interface SponsorProfile {
   city: string | null;
   country: string | null;
   interests: string[];
+  /** What the sponsor provides (ids from OFFERINGS in taxonomy.ts). Absent until the categories migration runs. */
+  offerings?: string[];
   offer: string | null;
   budget_range: string | null;
   show_contact: boolean;

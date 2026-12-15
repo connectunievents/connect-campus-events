@@ -9,7 +9,10 @@ export async function getMySponsorProfile(): Promise<SponsorPrivate | null> {
   if (!user) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("sponsor_profiles").select(SPONSOR_PRIVATE_SELECT).eq("owner_id", user.id).maybeSingle();
-  return (data as SponsorPrivate | null) ?? null;
+  if (!data) return null;
+  // Offerings are read separately so the page still works before the categories migration.
+  const { data: extra } = await supabase.from("sponsor_profiles").select("offerings").eq("id", (data as SponsorPrivate).id).maybeSingle();
+  return { ...(data as SponsorPrivate), offerings: (extra as { offerings?: string[] } | null)?.offerings ?? [] };
 }
 
 export async function getSponsorContact(profileId: string) {

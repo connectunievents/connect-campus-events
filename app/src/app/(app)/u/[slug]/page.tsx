@@ -89,7 +89,7 @@ export default async function UniversityPage({ params, searchParams }: { params:
 
       {live.length > 0 && (
         <section className="mt-7">
-          <SectionHeader title="🔴 Happening now" />
+          <SectionHeader title="Happening now" />
           <Rail>
             {live.map((e) => (
               <EventPoster key={e.id} e={e} />

@@ -6,7 +6,8 @@ Each university has its own admin console. Sponsors apply through a form and app
 
 | | |
 |---|---|
-| **Attendee app** | `/` home feed · `/explore` search · `/u/<uni>` · `/e/<event>` · `/tickets` wallet |
+| **Public homepage** | `/` for visitors (`/welcome`): hover-preview menus, sign-in and "Start now" popups, cookie consent, sign-in wall · `/for-universities` join, license or buy requests |
+| **Attendee app** | `/` home feed (signed in) · `/explore` search · `/u/<uni>` · `/e/<event>` · `/tickets` wallet |
 | **Gate scanner** | `/scan` → camera scanner with green / amber / red results |
 | **University admin** | `/admin/<uni>` events, ticket types, attendees CSV, team, sponsors, settings |
 | **Owner console** | `/owner` universities · sponsor inquiries pipeline · platform sponsors |

@@ -103,3 +103,15 @@ export async function updateInquiry(id: string, _p: FormState, f: FormData): Pro
   revalidatePath("/owner/inquiries");
   return { ok: true, message: "Updated" };
 }
+
+export async function updateUniversityRequest(id: string, _p: FormState, f: FormData): Promise<FormState> {
+  await requireOwner();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("university_requests")
+    .update({ status: s(f, "status") ?? "new", owner_notes: s(f, "owner_notes") })
+    .eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/owner/university-requests");
+  return { ok: true, message: "Updated" };
+}
